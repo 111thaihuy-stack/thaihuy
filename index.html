@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <!-- Quan trọng: Dòng này giúp web nhận diện kích thước điện thoại -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ĐƯỜNG LÊN ĐỈNH OLYMPIA</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #003366; --gold: #FFD700; --red: #d90429; --green: #00b09b; --text: #ffffff;
+            --glass-bg: rgba(2, 12, 27, 0.9); --glass-border: rgba(255, 255, 255, 0.2);
+            --neon-blue: #00f3ff;
+        }
+        * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+        
+        /* Ẩn thanh cuộn */
+        ::-webkit-scrollbar { display: none; }
+        
+        body {
+            font-family: 'Montserrat', sans-serif; margin: 0; height: 100vh; height: 100dvh; /* Hỗ trợ mobile */
+            background: linear-gradient(135deg, #000428, #004e92, #000000);
+            background-size: 400% 400%; animation: gradientBG 15s ease infinite;
+            color: var(--text); display: flex; justify-content: center; align-items: center; overflow: hidden;
+            position: relative;
+        }
+        @keyframes gradientBG { 0% {background-position:0% 50%} 50% {background-position:100% 50%} 100% {background-position:0% 50%} }
+        
+        /* NỀN ĐỘNG */
+        .circles { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; z-index: 0; pointer-events: none; }
+        .circles li { position: absolute; display: block; list-style: none; width: 20px; height: 20px; background: rgba(255, 255, 255, 0.1); animation: animate 25s linear infinite; bottom: -150px; }
+        .circles li:nth-child(1) { left: 25%; width: 80px; height: 80px; animation-delay: 0s; }
+        .circles li:nth-child(2) { left: 10%; width: 20px; height: 20px; animation-delay: 2s; animation-duration: 12s; }
+        .circles li:nth-child(3) { left: 70%; width: 20px; height: 20px; animation-delay: 4s; }
+        .circles li:nth-child(4) { left: 40%; width: 60px; height: 60px; animation-delay: 0s; animation-duration: 18s; }
+        .circles li:nth-child(5) { left: 65%; width: 20px; height: 20px; animation-delay: 0s; }
+        @keyframes animate { 0% { transform: translateY(0) rotate(0deg); opacity: 1; border-radius: 0; } 100% { transform: translateY(-1000px) rotate(720deg); opacity: 0; border-radius: 50%; } }
+
+        .screen { position: absolute; top:0; left:0; width:100%; height:100%; display:none; flex-direction:column; justify-content:center; align-items:center; z-index:10; }
+        .screen.active { display:flex; animation: zoomIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes zoomIn { from{opacity:0; transform:scale(0.95)} to{opacity:1; transform:scale(1)} }
+        
+        /* START SCREEN */
+        #start-screen { background: rgba(0,0,0,0.6); z-index: 50; }
+        .start-card {
+            background: var(--glass-bg); padding: 40px 20px; border-radius: 20px;
+            border: 1px solid var(--glass-border); 
+            box-shadow: 0 0 30px var(--primary);
+            text-align: center; display:flex; flex-direction:column; align-items:center; 
+            width: 90%; max-width: 700px;
+        }
+        
+        .logo-area { width: 120px; height: 120px; margin-bottom: 15px; object-fit:contain; filter: drop-shadow(0 0 15px rgba(255,215,0,0.5)); }
+        
+        .game-title { font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 900; color: var(--gold); text-transform: uppercase; margin-bottom: 5px; text-shadow: 2px 2px 0 #000; line-height: 1.2; }
+        .game-subtitle { font-size: clamp(0.8rem, 3vw, 1.2rem); font-weight: 500; color: #fff; text-transform: uppercase; letter-spacing: 3px; margin-bottom: 30px; border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 15px; }
+        
+        input { background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.2); padding: 15px; font-size: 1.2rem; color: white; border-radius: 50px; outline: none; text-align: center; width: 80%; margin-bottom: 30px; font-family: 'Montserrat', sans-serif; font-weight: 600; transition: 0.3s; }
+        input:focus { border-color: var(--gold); background: rgba(0,0,0,0.4); box-shadow: 0 0 20px var(--gold); }
+        
+        .btn-main { padding: 15px 50px; font-size: 1.2rem; font-weight: 800; background: linear-gradient(45deg, #d90429, #ff416c); border: none; color: white; border-radius: 50px; cursor: pointer; box-shadow: 0 10px 30px rgba(217, 4, 41, 0.4); transition: transform 0.2s; text-transform: uppercase; }
+        .btn-main:hover { transform: scale(1.05); }
+
+        /* TRANSITION */
+        #transition-screen { background: #000; z-index: 100; padding: 20px; text-align: center; }
+        .round-title { font-size: clamp(3rem, 8vw, 5rem); font-weight: 900; color: var(--gold); text-shadow: 0 0 30px var(--gold); }
+        .round-subtitle { font-size: clamp(1.5rem, 4vw, 2rem); color: #fff; margin-top: 20px; letter-spacing: 2px; text-transform: uppercase; }
+        .anim-enter { animation: zoomInText 3s forwards; }
+        @keyframes zoomInText { 0%{opacity:0; transform:scale(0.8); filter:blur(10px)} 20%{opacity:1; transform:scale(1); filter:blur(0)} 100%{opacity:0; transform:scale(1.5); filter:blur(5px)} }
+
+        /* GAMEPLAY - RESPONSIVE */
+        .game-frame { 
+            width: 95%; max-width: 1000px; height: 90%; 
+            background: var(--glass-bg); border: 1px solid var(--neon-blue); border-radius: 20px; 
+            padding: 20px; display: flex; flex-direction: column; 
+            box-shadow: 0 0 40px rgba(0, 243, 255, 0.1); 
+        }
+
+        /* Mobile chỉnh lại khung cho full màn hình hơn */
+        @media (max-width: 768px) {
+            .game-frame { width: 100%; height: 100%; border-radius: 0; border: none; padding: 15px; }
+            .game-title { margin-top: 20px; }
+        }
+
+        .header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; flex-shrink: 0;}
+        .round-badge { background: linear-gradient(90deg, #00509d, #00264d); color: white; padding: 8px 15px; border-radius: 8px; font-weight: 700; font-size: clamp(0.8rem, 2.5vw, 1.1rem); border: 1px solid var(--neon-blue); text-transform: uppercase; }
+        .score-box { font-size: clamp(1.5rem, 4vw, 2.5rem); font-weight: 900; color: var(--gold); text-shadow: 0 0 20px var(--gold); white-space: nowrap; }
+        
+        .timer-container { width: 100%; height: 8px; background: #333; border-radius: 5px; margin-bottom: 15px; overflow: hidden; border: 1px solid #555; flex-shrink: 0; }
+        .timer-bar { height: 100%; width: 100%; background: linear-gradient(90deg, #00ff00, #ffff00, #ff0000); transition: width 1s linear; }
+
+        .content-area { 
+            flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; 
+            position: relative; overflow: hidden; min-height: 0; /* Quan trọng để scroll hoạt động */
+        }
+        
+        /* CHỮ CÂU HỎI: Responsive Font Size */
+        .question-text { 
+            font-size: clamp(1.1rem, 3vw, 1.8rem); /* Tự chỉnh cỡ chữ theo màn hình */
+            font-weight: 700; text-align: center; margin-bottom: 15px; 
+            color: #ffffff; text-shadow: 0 2px 4px rgba(0,0,0,0.8); line-height: 1.4; width: 100%; 
+            overflow-y: auto; flex: 1; /* Chiếm không gian còn lại */
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        /* ẢNH CÂU HỎI: Co giãn thông minh */
+        .question-img { 
+            max-height: 30vh; /* Chiếm tối đa 30% chiều cao màn hình */
+            width: auto; max-width: 100%; border-radius: 10px; border: 2px solid #fff; 
+            box-shadow: 0 0 20px rgba(255,255,255,0.5); margin-bottom: 10px; 
+            display: none; animation: popUp 0.5s; object-fit: contain;
+            flex-shrink: 0;
+        }
+        @keyframes popUp { from{transform:scale(0.5); opacity:0} to{transform:scale(1); opacity:1} }
+        
+        .star-container { width: 100%; display: flex; justify-content: center; margin-bottom: 10px; height: 40px; flex-shrink: 0; }
+        .star-btn { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2); color: #bbb; padding: 8px 25px; border-radius: 50px; cursor: pointer; font-weight: 600; font-size: 0.9rem; display: none; align-items: center; gap: 10px; transition: 0.3s; }
+        .star-btn.active { background: #6a0dad; border-color: #9b59b6; color: white; box-shadow: 0 0 25px rgba(142, 68, 173, 0.8); font-weight: 700; transform: scale(1.1); animation: pulseStar 1.5s infinite; }
+        @keyframes pulseStar { 0%{box-shadow:0 0 10px #6a0dad} 50%{box-shadow:0 0 30px #d896ff} 100%{box-shadow:0 0 10px #6a0dad} }
+        .star-btn.used { opacity: 0.5; background: #000; cursor: not-allowed; border-color: transparent; }
+
+        .answers-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin-top: 10px; flex-shrink: 0; }
+        .ans-btn { 
+            background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15); 
+            padding: 12px; font-size: clamp(0.9rem, 2.5vw, 1.2rem); color: #f0f0f0; cursor: pointer; 
+            border-radius: 10px; font-weight: 500; transition: all 0.2s; 
+            display: flex; align-items: center; min-height: 55px;
+            position: relative; overflow: hidden;
+        }
+        .ans-btn:hover { background: rgba(255, 255, 255, 0.2); border-color: var(--gold); }
+        .ans-btn.correct { background: #198754; border-color: #198754; color: white; font-weight: 700; box-shadow: 0 0 20px #198754; }
+        .ans-btn.wrong { background: #c92a2a; border-color: #c92a2a; color: white; font-weight: 700; animation: shake 0.5s; box-shadow: 0 0 20px #c92a2a; }
+        .disabled { pointer-events: none; opacity: 0.7; }
+        @keyframes shake { 0%, 100% {transform: translateX(0)} 20% {transform: translateX(-8px)} 40% {transform: translateX(8px)} 60% {transform: translateX(-8px)} 80% {transform: translateX(8px)} }
+
+        /* END SCREEN */
+        #end-screen { background: rgba(0,0,0,0.95); z-index: 60; }
+        .winner-cup { font-size: 6rem; margin-bottom: 20px; animation: bounce 2s infinite; filter: drop-shadow(0 0 30px var(--gold)); }
+        @keyframes bounce { 0%, 100% {transform:translateY(0)} 50% {transform:translateY(-20px)} }
+        #final-score { font-size: 6rem; font-weight: 900; color: white; text-shadow: 0 0 50px var(--gold); }
+
+        #toast { position: fixed; top: 15%; left: 50%; transform: translate(-50%, -50%); padding: 15px 40px; border-radius: 50px; font-size: 1.2rem; font-weight: 700; color: white; opacity: 0; pointer-events: none; z-index: 200; box-shadow: 0 10px 40px rgba(0,0,0,0.6); width: max-content; text-align: center;}
+        .toast-anim { animation: toastUp 2s forwards; }
+        @keyframes toastUp { 0%{opacity:0; transform:translate(-50%, 0)} 20%{opacity:1; transform:translate(-50%, -50%)} 80%{opacity:1} 100%{opacity:0; transform:translate(-50%, -100%)} }
+        
+        #confetti-canvas { position: absolute; top:0; left:0; width:100%; height:100%; pointer-events: none; z-index: 90; }
+        .sound-toggle { position: absolute; top: 20px; right: 20px; font-size: 1.5rem; cursor: pointer; z-index: 200; background: rgba(255,255,255,0.9); width: 40px; height: 40px; border-radius: 50%; display: flex; justify-content: center; align-items: center; color: black; box-shadow: 0 0 10px white; }
+    </style>
+</head>
+<body>
+
+    <!-- HIỆU ỨNG NỀN ĐỘNG -->
+    <ul class="circles">
+        <li></li><li></li><li></li><li></li><li></li>
+        <li></li><li></li><li></li><li></li><li></li>
+    </ul>
+
+    <audio id="bgm" loop src="bgm.mp3"></audio>
+    <audio id="sfx-correct" src="correct.mp3"></audio>
+    <audio id="sfx-wrong" src="wrong.mp3"></audio>
+    <audio id="sfx-win" src="win.mp3"></audio>
+
+    <canvas id="confetti-canvas"></canvas>
+    <div id="toast"></div>
+    <div class="sound-toggle" onclick="toggleMute()">🔊</div>
+
+    <!-- MÀN HÌNH BẮT ĐẦU -->
+    <div id="start-screen" class="screen active">
+        <div class="start-card">
+            <!-- CHỖ NÀY ĐỂ LOGO, NẾU LỖI THÌ TỰ ẨN -->
+            <img src="logo.png" class="logo-area" style="object-fit:contain;" onerror="this.style.display='none'">
+            <div class="game-title">ĐƯỜNG LÊN ĐỈNH<br>ASEAN</div>
+            <div class="game-subtitle">ĐƯỜNG LÊN ĐỈNH TRI THỨC</div>
+            <input type="text" id="player-name" placeholder="NHẬP TÊN NHÀ LEO NÚI">
+            <button class="btn-main" onclick="startGame()">BẮT ĐẦU</button>
+        </div>
+    </div>
+
+    <!-- MÀN HÌNH CHUYỂN CẢNH -->
+    <div id="transition-screen" class="screen">
+        <div class="round-title" id="trans-title">VÒNG 1</div>
+        <div class="round-subtitle" id="trans-desc">Khởi Động</div>
+    </div>
+
+    <!-- MÀN HÌNH GAME -->
+    <div id="game-screen" class="screen">
+        <div class="game-frame">
+            <div class="header-bar">
+                <div class="round-badge" id="hud-round">KHỞI ĐỘNG</div>
+                <div class="score-box">ĐIỂM: <span id="score">0</span></div>
+            </div>
+            
+            <!-- THANH THỜI GIAN -->
+            <div class="timer-container"><div class="timer-bar" id="timer-bar"></div></div>
+
+            <div class="content-area">
+                <div class="star-container">
+                    <div id="star-btn" class="star-btn" onclick="toggleStar()">
+                        <span>★</span> NGÔI SAO HY VỌNG
+                    </div>
+                </div>
+                <!-- ẢNH CÂU HỎI -->
+                <img id="q-img" class="question-img" src="" onerror="this.style.display='none'">
+                <!-- NỘI DUNG CÂU HỎI -->
+                <div class="question-text" id="q-text">Đang tải câu hỏi...</div>
+            </div>
+            <div class="answers-grid" id="options-grid"></div>
+        </div>
+    </div>
+
+    <!-- MÀN HÌNH KẾT THÚC -->
+    <div id="end-screen" class="screen">
+        <div class="winner-cup">🏆</div>
+        <h1 style="color:var(--gold); font-size:3.5rem; margin:0;">XUẤT SẮC!</h1>
+        <p style="font-size:1.8rem; margin:20px 0; color:#ddd;">Thí sinh: <span id="final-name" style="color:white; font-weight:bold"></span></p>
+        <div id="final-score">0</div>
+        <button class="btn-main" style="margin-top:30px" onclick="location.reload()">THI LẠI</button>
+    </div>
+
+<script>
+    // ==========================================
+    // DỮ LIỆU CÂU HỎI
+    // ==========================================
+    const gameData = [
+        {
+            name: "VÒNG 1: KHỞI ĐỘNG",
+            desc: "10 Câu hỏi nhanh - Tích lũy điểm số",
+            questions: [
+                { q: "Cộng đồng ASEAN được thành lập vào năm nào?", opts: ["1967", "1945", "1984", "2015"], a: 3, p: 10 },
+                { q: "Năm 1995, Việt Nam tham gia tổ chức Hiệp hội các quốc gia Đông Nam Á (ASEAN), nâng số lượng thành viên của tổ chức Hiệp hội các quốc gia Đông Nam Á (ASEAN) là", opts: ["8 quốc gia", "9 quốc gia", "10 quốc gia", "7 quốc gia"], a: 3, p: 10 },
+                { q: "Trong những năm  90 của thế kỉ XX, Hiệp hội các quốc gia Đông Nam Á (ASEAN) đã đạt thành tựu lớn trong việc", opts: ["Mở rộng thành viên, xây dựng cơ chế hợp tác linh hoạt.", "Giải quyết được vấn đề Biển Đông.", "Xây dựng thành công Cộng đồng ASEAN với ba trụ cột chính.", "Xây dựng khối liên minh quân sự."], a: 0, p: 10 },
+                { q: "Những hoạt động ban đầu của Hiệp hội các quốc gia Đông Nam Á (ASEAN) chủ yếu là liên minh về", opts: ["Chính trị.", "Kinh tế", "Văn hóa.", "Đối ngoại."], a: 0, p: 10 },
+                { q: "Trong những năm đầu thế kỉ XXI, Hiệp hội các quốc gia Đông Nam Á (ASEAN) đã đạt thành tựu lớn trong việc", opts: ["Mở rộng thành viên, xây dựng cơ chế hợp tác linh hoạt.", "Giải quyết được vấn đề Biển Đông", "Thành lập Cộng đồng ASEAN với ba trụ cột chính.", "xây dựng khối liên minh quân sự."], a: 2, p: 10 },
+                { q: "Cộng đồng ASEAN được thành lập trong bối cảnh thế giới", opts: ["Các nước tăng cường chạy đua vũ trang.", "Có sự hợp tác đa phương diễn ra mạnh mẽ", "Thiết lập được trật tự đơn cực do Mỹ đứng đầu.", "Khủng hoảng kinh tế - tài chính trầm trọng."], a: 1, p: 10 },
+                { q: "Nội dung nào sau đây là nguyên tắc cơ bản trong quan hệ giữa các nước thành viên ASEAN được quy định tại Hiệp ước Bali (1976)?", opts: ["Hợp tác quốc phòng, quân sự chung.", "Sử dụng đồng tiền chung thống nhất", "Không can thiệp vào công việc nội bộ của các quốc gia thành viên.", "Xóa bỏ hoàn toàn hàng rào thuế quan trong thương mại khu vực."], a: 2, p: 10 },
+                { q: "Hiệp hội các quốc gia Đông Nam Á (ASEAN) được thành lập với mục đích chính là gì?", opts: [" Xây dựng khu vực hòa bình - thịnh vượng.", "Tạo liên minh quân sự duy trì an ninh khu vực", "Mở rộng lãnh thổ, phạm vi ảnh hưởng.", "Chống lại tư duy bá quyền của Trung Quốc."], a: 0, p: 10 },
+                { q: "Yếu tố nào quyết định đến việc thành lập Hiệp hội các quốc gia Đông Nam Á (ASEAN)?", opts: ["Nhu cầu hợp tác, phát triển của các nước.", "Tác động của xu thế toàn cầu hóa, khu vực hóa", "Giải quyết xung đột, tranh chấp Biển Đông.", "Hạn chế sự ảnh hưởng của các cường quốc."], a: 0, p: 10 },
+                { q: "Mục đích chính dẫn đến sự hình thành Cộng đồng ASEAN là ", opts: ["Tạo liên minh quân sự, gia tăng thực lực cạnh tranh.", "Mở rộng lãnh thổ và tầm ảnh hưởng của khu vực", "Thúc đẩy sâu rộng hợp tác chính trị và kinh tế khu vực.", "Tạo liên kết sâu rộng về chính trị - an ninh - quân sự."], a: 2, p: 10 }
+            ]
+        },
+        {
+            name: "VÒNG 2: VƯỢT CHƯỚNG NGẠI VẬT", // Đã sửa tên đầy đủ
+            desc: "Thông hiểu kiến thức",
+            questions: [
+                { q: "(TH)Trong những năm 90 của thế kỉ XX, ASEAN đạt thành tựu lớn trong việc", opts: ["Mở rộng thành viên, xây dựng cơ chế hợp tác linh hoạt", "Giải quyết vấn đề Biển Đông", "Xây dựng thành công Cộng đồng ASEAN", "Xây dựng liên minh quân sự"], a: 0, p: 20 },
+                { q: "(TH)Trong những năm đầu thế kỉ XXI, Hiệp hội các quốc gia Đông Nam Á (ASEAN) đã đạt thành tựu lớn trong việc", opts: ["mở rộng thành viên, xây dựng cơ chế hợp tác linh hoạt", "giải quyết được vấn đề Biển Đông", "thành lập Cộng đồng ASEAN với ba trụ cột chính.", "xây dựng khối liên minh quân sự."], a: 2, p: 20 },
+                { q: "(TH)Cộng đồng ASEAN được thành lập trong bối cảnh thế giới", opts: ["các nước tăng cường chạy đua vũ trang", "có sự hợp tác đa phương diễn ra mạnh mẽ.", "thiết lập được trật tự đơn cực do Mỹ đứng đầu.", "khủng hoảng kinh tế - tài chính trầm trọng."], a: 1, p: 20 },
+                { q: "(TH)Yếu tố nào quyết định đến việc thành lập Hiệp hội các quốc gia Đông Nam Á (ASEAN)?", opts: ["Nhu cầu hợp tác, phát triển của các nước", "Tác động của xu thế toàn cầu hóa, khu vực hóa", "Giải quyết xung đột, tranh chấp Biển Đông", "Hạn chế sự ảnh hưởng của các cường quốc"], a: 0, p: 20 },
+                { q: "(TH)Mục đích chính dẫn đến sự hình thành Cộng đồng ASEAN là", opts: ["tạo liên minh quân sự, gia tăng thực lực cạnh tranh.", "mở rộng lãnh thổ và tầm ảnh hưởng của khu vực.", "thúc đẩy sâu rộng hợp tác chính trị và kinh tế khu vực.", "tạo liên kết sâu rộng về chính trị - an ninh - quân sự."], a: 2, p: 20 },
+                { q: "(TH)Kể từ khi kết nạp vào tổ chức ASEAN đến nay, Việt Nam được đánh giá là thành viên", opts: ["có trách nhiệm, tích cực, chủ động với nhiều đóng góp quan trọng cho tổ chức", "đầu tiên tham gia và giữ vai trò chủ đạo, lãnh đạo quan trọng nhất của tổ chức.", "đóng vai trò nòng cốt trong việc mở rộng thành viên từ ASEAN 5 đến ASEAN 10", "chưa sẵn lòng tham gia vào xây dựng cộng đồng ASEAN vững mạnh về mọi mặt."], a: 0, p: 20 },
+                { q: "(TH)Kể từ khi kết nạp vào tổ chức ASEAN đến nay, Việt Nam được đánh giá là thành viên", opts: ["có trách nhiệm, tích cực, chủ động với nhiều đóng góp quan trọng cho tổ chức", "đầu tiên tham gia và giữ vai trò chủ đạo, lãnh đạo quan trọng nhất của tổ chức.", "đóng vai trò nòng cốt trong việc mở rộng thành viên từ ASEAN 5 đến ASEAN 10", "chưa sẵn lòng tham gia vào xây dựng cộng đồng ASEAN vững mạnh về mọi mặt."], a: 0, p: 20 }
+            ]
+        },
+        {
+            name: "VÒNG 3: TĂNG TỐC",
+            desc: "Quan sát hình ảnh - Vận dụng kiến thức",
+            questions: [
+                { q: "(VD)Đây là quốc kỳ nước nào?", img: "https://upload.wikimedia.org/wikipedia/commons/9/99/Flag_of_the_Philippines.svg", opts: ["Lào", "Thái Lan", "Philippines", "Myanmar"], a: 2, p: 30 },
+                { q: "(VD)Điệu múa Apsara là nét văn hóa đặc trưng của quốc gia nào?", opts: ["Lào", "Việt Nam", "Campuchia", "Brunei"], a: 2, p: 30 },
+                { q: "(VD)Quốc gia nào có dân số đông nhất ASEAN?", opts: ["Thái Lan", "Indonesia", "Myanmar", "Philippines"], a: 1, p: 30 },
+                { q: "(VD)Nguyên tắc cơ bản nhất của ASEAN là gì?(Khó)", opts: ["Cơ chế tham vấn – đồng thuận", "Cơ chế can thiệp vào công việc nội bộ của các nước thành viên", "Cơ chế đặt lợi ích quốc gia lên trên lợi ích khu vực", "Cơ chế sử dụng biện pháp quân sự để giải quyết tranh chấp"], a: 0, p: 30 },
+                { q: "(VD)ASEAN chính thức khẳng định ý tưởng xây dựng Cộng đồng khi đã", opts: ["đạt được những thành tựu nhất định trong quá trình phát triển", "kết nạp đầy đủ tất cả các quốc gia trong khu vực Đông Nam Á", "xóa bỏ hết mâu thuẫn song phương và đa phương trong khu vực", "xóa bỏ hoàn toàn hàng rào thuế quan trong buôn bán giữa các nước"], a: 0, p: 30 },
+                { q: "(VD)ASEAN chính thức khẳng định ý tưởng xây dựng Cộng đồng khi đã", opts: ["đạt được những thành tựu nhất định trong quá trình phát triển", "kết nạp đầy đủ tất cả các quốc gia trong khu vực Đông Nam Á", "xóa bỏ hết mâu thuẫn song phương và đa phương trong khu vực", "xóa bỏ hoàn toàn hàng rào thuế quan trong buôn bán giữa các nước."], a: 0, p: 30 },
+                { q: "(VD)Nội dung nào sau đây phản ánh đúng ý nghĩa sự ra đời của văn kiệnTầmnhìn ASEAN 2020?", opts: ["Định hướng cho sự phát triển trong tương lai của tổ chức ASEAN", "Lần đầu tiên xác định được nguyên tắc trong quan hệ giữa các nước", "Chứng tỏ việc triển khai xây dựng Cộng đồng ASEAN đã hoàn thành cơ bản", "Đánh dấu hoàn thành quá trình mở rộng ASEAN ra toàn khu vực Đông Nam Á"], a: 0, p: 30 },
+                { q: "(VD)Nội dung nào sau đây không phải là cơ sở để xây dựng Cộng đồng Chínhtrị - An ninh ASEAN?", opts: ["Thành quả hợp tác chính trị - an ninh đã đạt được", "Các nguyên tắc cơ bản tổ chức ASEAN xây dựng", "Các cơ sở pháp lý mà các nước thành viên thông qua", "Sự tương đồng về thể chế chính trị giữa các nước"], a: 3, p: 30 },
+                { q: "(VD)Nội dung nào sau đây là cơ sở để thành lập Cộng đồng Kinh tế ASEAN?", opts: ["Những thành tựu trong việc xóa bỏ hàng rào thuế quan", "Các chương trình hợp tác kinh tế ASEAN đã thực hiện", "Sự tương đồng về năng lực sản xuất giữa các nước", "Các yếu tố cạnh tranh trong kinh tế đã bị xóa bỏ"], a: 1, p: 30 },
+                { q: "(VD)Việc xây dựng Cộng đồng Văn hóa – Xã hội ASEAN đã mang lại ý nghĩanào sau đây?", opts: ["Tạo thuận lợi để xây dựng hai trụ cột Kinh tế và Chính trị - An ninh", "Góp phần xóa bỏ sự khác biệt về thể chế chính trị và văn hóa các nước", "Là nhân tố quyết định thúc đẩy phát triển kinh tế và hội nhập của ASEAN", "Tạo tiền đề để triển khai mục tiêu nhất thế hóa toàn bộ khu vực Đông Nam Á"], a: 0, p: 30 }
+            ]
+        },
+        {
+            name: "VÒNG 4: VỀ ĐÍCH",
+            desc: "Cơ hội bứt phá - Ngôi sao hy vọng",
+            allowStar: true,
+            questions: [
+                { q: "(VDC)Việc mở rộng thành viên của Hiệp hội các quốc gia Đông Nam Á (ASEAN) diễn ra lâu dài và đầy trở ngại là do tác động từ nguyên nhân nào sau đây?", opts: ["Các nước có trình độ phát triển kinh tế không đồng đều", "Mục tiêu hoạt động của tổ chức ASEAN không phù hợp", "Sự đối lập nhau về mục tiêu và chiến lược giữa các nước", "Tác động của trật tự hai cực I-an-ta và chiến tranh lạnh"], a: 3, p: 40 },
+                { q: "(VDC)Nguyên tắc cơ bản nhất của ASEAN là gì?(Khó)", opts: ["Cơ chế tham vấn – đồng thuận", "Cơ chế can thiệp vào công việc nội bộ của các nước thành viên", "Cơ chế đặt lợi ích quốc gia lên trên lợi ích khu vực", "Cơ chế sử dụng biện pháp quân sự để giải quyết tranh chấp"], a: 0, p: 40 },
+                { q: "(VDC)Ý tưởng xây dựng Cộng đồng ASEAN được các quốc gia thành viênchính thức khẳng định (1997) đã", opts: ["tạo tiền đề để các quốc gia ASEAN mở rộng quan hệ đối ngoại trên toàn cầu", "tạo cơ sở cho sự hợp tác toàn diện giữa các nước phát triển lên một tầm cao mới", "đánh dấu chấm dứt sự chia rẽ trong nội bộ của các nước sáng lập tổ chức ASEAN", "đưa ASEAN trở thành tổ chức liên kết khu vực thành công nhất trên thế giớI"], a: 1, p: 40 },
+                { q: "(VDC)Nội dung nào sau đâykhông phản ánh đúng ý nghĩa sự thành lập Cộng đồng ASEAN?", opts: ["Đáp ứng nguyện vọng phát triển của các quốc gia thành viên", "Đưa sự hợp tác toàn diện giữa các nước lên một nấc thang mới", "Góp phần định hướng cho sự phát triển của ASEAN trong tương lai", "Đánh dấu sự hoàn thiện về thể chế, chính sách hợp tác của ASEAN"], a: 2, p: 40 },
+                { q: "(VDC)Nhận xét nào sau đây là đúng về quá trình thành lập Cộng đồng ASEAN?", opts: ["Cộng đồng ASEAN ra đời là kết quả của quá trình chuẩn bị lâu dài", "Sự tương đồng về thể chế chính trị là cơ sở thành lập Cộng đồng ASEAN", "Quá trình thành lập Cộng đồng ASEAN không chịu tác động từ bên ngoài", "Kế hoạch xây dựng Cộng đồng ASEAN được đề ra ngay khi thành lập tổ chức"], a: 0, p: 40 },
+                { q: "(VDC)Nội dung nào sau đây là điểm tương đồng về ý nghĩa sự ra đời của vănkiệnTầm nhìn ASEAN 2020 vàTầm nhìn Cộng đồng ASEAN sau năm 2025?", opts: ["Tạo cơ sở pháp lý để ASEAN mở rộng các nước thành viên trong khu vực", "Hoàn thiện về thể chế, chính sách để ASEAN mở rộng hợp tác với bên ngoài", "Định hướng cho hoạt động và phát triển của tổ chức ASEAN trong tương lai", "Đặt nền móng vững chắc để hoàn thành ý tưởng thành lập Cộng đồng ASEAN"], a: 2, p: 40 },
+                { q: "(VDC)Nhận xét nào sau đây là đúng về sự thành lập của tổ chức Hiệp hội các quốc gia Đông Nam Á (ASEAN)?", opts: ["Sự thành lập của tổ chức nhằm đối phó với những thách thức từ bên trong và bên ngoài", "Sự thành lập tổ chức là kết quả tất yếu của sự phát triển vượt bậc về lực lượng sản xuất", "Những tác động từ bên ngoài là yếu tố quyết định, then chốt dẫn đến sự ra đời của tổ chức", "Những nước sáng lập tổ chức có trình độ phát triển đồng đều nhưng đối lập về thể chế chính trị"], a: 0, p: 40 },
+                { q: "(VDC)Nhận định nào dưới đây phản ánh đúng về Hiệp hội các quốc gia Đông Nam Á (ASEAN)?", opts: ["Quá trình mở rộng thành viên diễn ra lâu dài, liên tục trong thời gian tồn tại", "Hợp tác có hiệu quả cao từ khi ra đời, tạo vị thế quan trọng trên trường quốc tế", "Được thành lập nhằm đối phó với những thách thức về an ninh và kinh tế", "Làm thất bại mưu đồ của các cường quốc muốn gia tăng ảnh hưởng ở khu vực"], a: 2, p: 40 }
+            ]
+        }
+    ];
+
+    // ==========================================
+    // LOGIC GAME
+    // ==========================================
+    
+    let currentRoundIdx = 0;
+    let currentQIdx = 0;
+    let score = 0;
+    let isStarActive = false;
+    let hasUsedStar = false;
+    let isProcessing = false;
+    let isMuted = false;
+    let questionTimer; // Biến lưu timer
+
+    function playSound(id) {
+        if(isMuted) return;
+        try { const s = document.getElementById(id); if(s) { s.currentTime=0; s.play().catch(()=>{}); } } catch(e){}
+    }
+
+    function toggleMute() {
+        isMuted = !isMuted;
+        const btn = document.querySelector('.sound-toggle');
+        if(isMuted) { document.getElementById('bgm').pause(); btn.innerText="🔇"; }
+        else { document.getElementById('bgm').play(); btn.innerText="🔊"; }
+    }
+
+    function showToast(msg, bg) {
+        const t = document.getElementById('toast');
+        t.innerText = msg;
+        t.style.background = bg;
+        t.classList.remove('toast-anim');
+        void t.offsetWidth;
+        t.classList.add('toast-anim');
+    }
+
+    function startGame() {
+        const name = document.getElementById('player-name').value;
+        if(!name.trim()) { showToast("VUI LÒNG NHẬP TÊN!", "#d90429"); return; }
+        document.getElementById('start-screen').classList.remove('active');
+        playSound('bgm');
+        currentRoundIdx = 0;
+        showTransition();
+    }
+
+    function showTransition() {
+        const rData = gameData[currentRoundIdx];
+        const tScreen = document.getElementById('transition-screen');
+        const title = document.getElementById('trans-title');
+        const desc = document.getElementById('trans-desc');
+
+        title.innerText = rData.name;
+        desc.innerText = rData.desc;
+        
+        document.getElementById('game-screen').classList.remove('active');
+        tScreen.classList.add('active');
+        title.classList.add('anim-enter');
+
+        setTimeout(() => {
+            title.classList.remove('anim-enter');
+            tScreen.classList.remove('active');
+            document.getElementById('game-screen').classList.add('active');
+            currentQIdx = 0;
+            loadQuestion();
+        }, 3000);
+    }
+
+    // --- HÀM TIMER MỚI ---
+    function startQuestionTimer(seconds) {
+        clearTimeout(questionTimer); // Xóa timer cũ
+        const bar = document.getElementById('timer-bar');
+        
+        // Reset animation
+        bar.style.transition = 'none';
+        bar.style.width = '100%';
+        void bar.offsetWidth; // Force reflow
+        
+        // Start animation
+        bar.style.transition = `width ${seconds}s linear`;
+        bar.style.width = '0%';
+
+        // Xử lý khi hết giờ
+        questionTimer = setTimeout(() => {
+            handleTimeout();
+        }, seconds * 1000);
+    }
+
+    function loadQuestion() {
+        const rData = gameData[currentRoundIdx];
+        
+        if (currentQIdx >= rData.questions.length) {
+            currentRoundIdx++;
+            if (currentRoundIdx >= gameData.length) {
+                endGame();
+            } else {
+                showTransition();
+            }
+            return;
+        }
+
+        const q = rData.questions[currentQIdx];
+        isProcessing = false;
+        
+        // UI
+        document.getElementById('hud-round').innerText = rData.name;
+        document.getElementById('q-text').innerText = q.q;
+        document.getElementById('options-grid').classList.remove('disabled');
+
+        const imgEl = document.getElementById('q-img');
+        if(q.img) { imgEl.style.display = 'block'; imgEl.src = q.img; }
+        else { imgEl.style.display = 'none'; }
+
+        // Star Logic
+        const starBtn = document.getElementById('star-btn');
+        isStarActive = false;
+        starBtn.classList.remove('active');
+
+        if (rData.allowStar) {
+            starBtn.style.display = 'flex';
+            if (hasUsedStar) {
+                starBtn.classList.add('used');
+                starBtn.innerHTML = "🔒 ĐÃ DÙNG";
+            } else {
+                starBtn.classList.remove('used');
+                starBtn.innerHTML = "★ NGÔI SAO HY VỌNG";
+            }
+        } else {
+            starBtn.style.display = 'none';
+        }
+
+        const grid = document.getElementById('options-grid');
+        grid.innerHTML = '';
+        q.opts.forEach((opt, idx) => {
+            const btn = document.createElement('div');
+            btn.className = 'ans-btn';
+            btn.innerText = opt;
+            btn.onclick = () => handleAnswer(idx, btn);
+            grid.appendChild(btn);
+        });
+
+        // BẮT ĐẦU ĐẾM NGƯỢC (15 GIÂY)
+        startQuestionTimer(15);
+    }
+
+    function toggleStar() {
+        if(document.getElementById('options-grid').classList.contains('disabled') || hasUsedStar) return;
+        isStarActive = !isStarActive;
+        const btn = document.getElementById('star-btn');
+        if(isStarActive) {
+            btn.classList.add('active');
+            playSound('sfx-correct');
+        } else {
+            btn.classList.remove('active');
+        }
+    }
+
+    function handleAnswer(idx, btn) {
+        if(isProcessing) return;
+        isProcessing = true;
+        clearTimeout(questionTimer); // Dừng đồng hồ khi đã trả lời
+        document.getElementById('options-grid').classList.add('disabled');
+
+        const rData = gameData[currentRoundIdx];
+        const q = rData.questions[currentQIdx];
+        const isCorrect = (idx === q.a);
+        
+        const allOpts = document.querySelectorAll('.ans-btn');
+        allOpts[q.a].classList.add('correct');
+
+        if(isStarActive) hasUsedStar = true;
+
+        let pts = 0;
+        if(isCorrect) {
+            btn.classList.add('correct');
+            playSound('sfx-correct');
+            pts = isStarActive ? q.p * 2 : q.p;
+            showToast(`CHÍNH XÁC! +${pts}`, "#198754");
+        } else {
+            btn.classList.add('wrong');
+            playSound('sfx-wrong');
+            if(isStarActive) {
+                pts = -(q.p * 2); // Luật mới: Trừ gấp đôi
+                showToast(`SAI RỒI! ${pts}`, "#d90429");
+            } else {
+                showToast("RẤT TIẾC!", "#6c757d");
+            }
+        }
+
+        animateScore(score, score + pts);
+        score += pts;
+
+        setTimeout(() => {
+            currentQIdx++;
+            loadQuestion();
+        }, 2500);
+    }
+
+    // Xử lý khi hết giờ (Tự động gọi nếu không trả lời kịp)
+    function handleTimeout() {
+        if(isProcessing) return;
+        isProcessing = true;
+        playSound('sfx-wrong');
+        document.getElementById('options-grid').classList.add('disabled');
+        
+        const q = gameData[currentRoundIdx].questions[currentQIdx];
+        const allOpts = document.querySelectorAll('.ans-btn');
+        allOpts[q.a].classList.add('correct'); // Hiện đáp án đúng
+
+        // Hết giờ coi như sai
+        let pts = 0;
+        if(isStarActive) {
+            hasUsedStar = true;
+            pts = -(q.p * 2);
+            showToast(`HẾT GIỜ! ${pts}`, "#d90429");
+        } else {
+            showToast("HẾT GIỜ!", "#6c757d");
+        }
+
+        animateScore(score, score + pts);
+        score += pts;
+
+        setTimeout(() => {
+            currentQIdx++;
+            loadQuestion();
+        }, 2500);
+    }
+
+    function animateScore(start, end) {
+        const obj = document.getElementById('score');
+        let current = start;
+        const range = end - start;
+        const step = range > 0 ? 1 : -1;
+        const timer = setInterval(() => {
+            if (current !== end) {
+                current += step;
+                obj.innerText = current;
+            } else {
+                clearInterval(timer);
+                obj.innerText = end;
+            }
+        }, 20); 
+    }
+
+    function endGame() {
+        document.getElementById('bgm').pause();
+        playSound('sfx-win');
+        document.getElementById('game-screen').classList.remove('active');
+        document.getElementById('end-screen').classList.add('active');
+        document.getElementById('final-name').innerText = document.getElementById('player-name').value;
+        document.getElementById('final-score').innerText = score;
+        
+        startConfetti();
+    }
+
+    function startConfetti() {
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const particles = [];
+        const colors = ['#f00', '#0f0', '#00f', '#ff0', '#0ff', '#f0f', '#fff'];
+        function createParticle() {
+            return {
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height - canvas.height,
+                size: Math.random() * 10 + 5,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                speedX: Math.random() * 6 - 3,
+                speedY: Math.random() * 6 + 3,
+                rotation: Math.random() * 360,
+                rotationSpeed: Math.random() * 10 - 5
+            };
+        }
+        for(let i=0; i<300; i++) particles.push(createParticle());
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, index) => {
+                p.y += p.speedY; p.x += p.speedX; p.rotation += p.rotationSpeed;
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.rotation * Math.PI) / 180);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size);
+                ctx.restore();
+                if(p.y > canvas.height) { particles[index] = createParticle(); particles[index].y = -20; }
+            });
+            requestAnimationFrame(animate);
+        }
+        animate();
+    }
+</script>
+</body>
+</html>
